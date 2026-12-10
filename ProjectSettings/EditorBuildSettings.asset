@@ -15,5 +15,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Gameplay.unity
     guid: 3c4e3e532937c3f4893cd1b8b69d223d
   m_configObjects:
+    UnityEditor.XR.VisionOS.VisionOSSettings: {fileID: 11400000, guid: 9c2cdd01beccedf41a965284f2cbfc0b, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  m_UseUCBPForAssetBundles: 0
+    com.unity.polyspatial.xr.xr_settings: {fileID: 11400000, guid: 7d8e18c037d25e84a905858ae53b64ed, type: 2}
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: b9d8bf5b109e77c44ae062ccc7200451, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: dea533ec018dbed46806118dbf84a40f, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 890c450f1c5bd944e82afb03ce8f8176, type: 2}

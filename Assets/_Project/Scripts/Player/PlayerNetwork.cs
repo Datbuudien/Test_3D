@@ -25,6 +25,8 @@ public class PlayerNetwork : NetworkBehaviour
     private readonly NetworkVariable<int> equippedSlot = new NetworkVariable<int>(
         0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+    private VrRigController vrRig;
+
     private string pendingCharacterId = string.Empty;
     private string pendingWeaponId = string.Empty;
     private bool hasPendingLoadout;
@@ -88,6 +90,11 @@ public class PlayerNetwork : NetworkBehaviour
             // Bat truoc ApplyLoadout: GrenadeThrower phai subscribe WeaponEquipped truoc khi Rebuild phat event (KI-19)
             SetOwnerComponentsEnabled(true);
             holder.WeaponEquipped += OnOwnerWeaponEquipped;
+            vrRig = GetComponentInChildren<VrRigController>(true);
+            if (vrRig != null)
+            {
+                vrRig.Activate();
+            }
         }
 
         ApplyLoadout();
@@ -115,6 +122,11 @@ public class PlayerNetwork : NetworkBehaviour
 
         if (IsOwner)
         {
+            if (vrRig != null)
+            {
+                vrRig.Deactivate();
+            }
+
             SetOwnerComponentsEnabled(false);
         }
 

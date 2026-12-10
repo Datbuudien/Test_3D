@@ -97,6 +97,13 @@ public class InputReader : MonoBehaviour
         Move = Vector2.zero;
     }
 
+    // Nguon input khac (vi du tay cam VR) day huong di chuyen vao cung luong voi Input Action
+    public void SetMove(Vector2 value)
+    {
+        Move = value;
+        MoveChanged?.Invoke(value);
+    }
+
     private void OnMovePerformed(InputAction.CallbackContext context)
     {
         Move = context.ReadValue<Vector2>();
