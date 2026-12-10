@@ -17,6 +17,8 @@ public class NetworkSession : MonoBehaviour
     [SerializeField] private CharacterDefinition[] characters;
     [SerializeField] private WeaponDefinition[] weapons;
     [SerializeField] private int maxPlayers = 4;
+    [Tooltip("Bo qua man ScenarioSetup (Editor + build): tu Host roi vao thang Gameplay; Esc = thoat. Bo tick de hien lai man Setup.")]
+    [SerializeField] private bool skipScenarioSetup = true;
 
     private readonly Dictionary<ulong, ConnectionPayload> payloads = new Dictionary<ulong, ConnectionPayload>();
     private bool isSubscribed;
@@ -36,6 +38,7 @@ public class NetworkSession : MonoBehaviour
     public bool IsBusy => isSessionActive;
     // Diem truy cap NetworkManager duy nhat cho code gameplay (khong dung NetworkManager.Singleton rai rac)
     public NetworkManager Manager => networkManager;
+    public bool SkipsScenarioSetup => skipScenarioSetup;
 
     void Awake()
     {
@@ -289,12 +292,29 @@ public class NetworkSession : MonoBehaviour
         EventManager.Raise(new ConnectionStatusChangedEvent(status));
     }
 
-    private static void LoadSetupScene()
+    private void LoadSetupScene()
     {
+        // Bo qua Setup: roi phien chu dong (Esc) = thoat game. Phien hong van ve Setup de nguoi choi thay ly do
+        if (SkipsScenarioSetup && Status == ConnectionStatus.Idle)
+        {
+            QuitGame();
+            return;
+        }
+
         if (SceneManager.GetActiveScene().name != Constants.SCENE_SCENARIO_SETUP)
         {
             SceneManager.LoadScene(Constants.SCENE_SCENARIO_SETUP);
         }
+    }
+
+    // Application.Quit bi bo qua trong Editor -> dung Play Mode, khong de ket o Gameplay da mat mang
+    private static void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     private string ResolveCharacterId(string characterId)

@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 1c63fef9ad5172e458bea6672c97c331, type: 2}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 0c7a0ab094110ac40ac6d89f41ddda0d, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -2051,34 +2051,92 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimeOfDayController
   sun: {fileID: 203844588}
+  startTimeOfDay: 1
+  transitionDuration: 4
   morning:
-    sunElevation: 15
-    sunAzimuth: 100
-    sunColor: {r: 1, g: 0.74, b: 0.5, a: 1}
-    sunIntensity: 1
-    ambientIntensity: 0.75
-    skyboxExposure: 0.9
+    sunElevation: 18
+    sunAzimuth: -151.5
+    sunColor: {r: 1, g: 0.89, b: 0.702, a: 1}
+    sunIntensity: 1.35
+    shadowStrength: 0.85
+    ambientTint: {r: 0.98, g: 0.816, b: 0.769, a: 1}
+    ambientIntensity: 0.85
+    reflectionIntensity: 0.75
+    sky:
+      zenithColor: {r: 0.42, g: 0.62, b: 0.88, a: 1}
+      horizonColor: {r: 1, g: 0.827, b: 0.714, a: 1}
+      groundColor: {r: 0.36, g: 0.33, b: 0.31, a: 1}
+      sunDiscColor: {r: 0.98, g: 0.816, b: 0.18, a: 1}
+      sunDiscIntensity: 6
+      sunDiscSize: 1.6
+      sunGlowColor: {r: 1, g: 0.718, b: 0.302, a: 1}
+      sunGlowIntensity: 0.6
+      cloudLitColor: {r: 1, g: 0.97, b: 0.94, a: 1}
+      cloudShadeColor: {r: 0.94, g: 0.92, b: 0.92, a: 1}
+      starIntensity: 0
   noon:
-    sunElevation: 75
-    sunAzimuth: 170
-    sunColor: {r: 1, g: 0.97, b: 0.92, a: 1}
-    sunIntensity: 1.8
-    ambientIntensity: 1
-    skyboxExposure: 1.3
+    sunElevation: 61.5
+    sunAzimuth: -61.5
+    sunColor: {r: 1, g: 0.965, b: 0.918, a: 1}
+    sunIntensity: 2.1
+    shadowStrength: 1
+    ambientTint: {r: 1, g: 1, b: 1, a: 1}
+    ambientIntensity: 1.15
+    reflectionIntensity: 1
+    sky:
+      zenithColor: {r: 0.16, g: 0.4, b: 0.82, a: 1}
+      horizonColor: {r: 0.62, g: 0.78, b: 0.95, a: 1}
+      groundColor: {r: 0.38, g: 0.36, b: 0.33, a: 1}
+      sunDiscColor: {r: 1, g: 0.97, b: 0.92, a: 1}
+      sunDiscIntensity: 10
+      sunDiscSize: 1.3
+      sunGlowColor: {r: 1, g: 0.95, b: 0.85, a: 1}
+      sunGlowIntensity: 0.5
+      cloudLitColor: {r: 1, g: 1, b: 1, a: 1}
+      cloudShadeColor: {r: 0.95, g: 0.96, b: 0.98, a: 1}
+      starIntensity: 0
   afternoon:
     sunElevation: 25
-    sunAzimuth: 250
-    sunColor: {r: 1, g: 0.62, b: 0.38, a: 1}
-    sunIntensity: 1.2
-    ambientIntensity: 0.65
-    skyboxExposure: 0.8
+    sunAzimuth: 28.5
+    sunColor: {r: 1, g: 0.792, b: 0.486, a: 1}
+    sunIntensity: 1.55
+    shadowStrength: 0.9
+    ambientTint: {r: 1, g: 0.965, b: 0.788, a: 1}
+    ambientIntensity: 0.8
+    reflectionIntensity: 0.7
+    sky:
+      zenithColor: {r: 0.3, g: 0.5, b: 0.82, a: 1}
+      horizonColor: {r: 1, g: 0.89, b: 0.639, a: 1}
+      groundColor: {r: 0.34, g: 0.31, b: 0.27, a: 1}
+      sunDiscColor: {r: 1, g: 0.992, b: 0.886, a: 1}
+      sunDiscIntensity: 7
+      sunDiscSize: 1.6
+      sunGlowColor: {r: 1, g: 0.671, b: 0.286, a: 1}
+      sunGlowIntensity: 0.6
+      cloudLitColor: {r: 1, g: 0.992, b: 0.886, a: 1}
+      cloudShadeColor: {r: 0.95, g: 0.93, b: 0.88, a: 1}
+      starIntensity: 0
   night:
-    sunElevation: 40
-    sunAzimuth: 300
-    sunColor: {r: 0.55, g: 0.65, b: 1, a: 1}
-    sunIntensity: 0.15
-    ambientIntensity: 0.2
-    skyboxExposure: 0.12
+    sunElevation: 35
+    sunAzimuth: 118.5
+    sunColor: {r: 0.6, g: 0.7, b: 1, a: 1}
+    sunIntensity: 0.12
+    shadowStrength: 0.5
+    ambientTint: {r: 0.45, g: 0.55, b: 1, a: 1}
+    ambientIntensity: 0.08
+    reflectionIntensity: 0.05
+    sky:
+      zenithColor: {r: 0.01, g: 0.015, b: 0.035, a: 1}
+      horizonColor: {r: 0.035, g: 0.05, b: 0.1, a: 1}
+      groundColor: {r: 0.015, g: 0.015, b: 0.02, a: 1}
+      sunDiscColor: {r: 0.85, g: 0.9, b: 1, a: 1}
+      sunDiscIntensity: 1.5
+      sunDiscSize: 1.1
+      sunGlowColor: {r: 0.4, g: 0.5, b: 0.8, a: 1}
+      sunGlowIntensity: 0.15
+      cloudLitColor: {r: 0.14, g: 0.16, b: 0.22, a: 1}
+      cloudShadeColor: {r: 0.04, g: 0.05, b: 0.07, a: 1}
+      starIntensity: 1
 --- !u!4 &1740878219
 Transform:
   m_ObjectHideFlags: 0
@@ -2088,7 +2146,7 @@ Transform:
   m_GameObject: {fileID: 1740878217}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 128.86192, y: -0, z: -630.85345}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7763,7 +7821,7 @@ MonoBehaviour:
   m_ParentInteractableObject: {fileID: 0}
   m_TeleportationProvider: {fileID: 0}
   m_MatchOrientation: 0
-  m_MatchDirectionalInput: 0
+  m_MatchDirectionalInput: 1
   m_TeleportTrigger: 0
   m_FilterSelectionByHitNormal: 0
   m_UpNormalToleranceDegrees: 30
@@ -15348,7 +15406,7 @@ MonoBehaviour:
   m_ParentInteractableObject: {fileID: 0}
   m_TeleportationProvider: {fileID: 0}
   m_MatchOrientation: 0
-  m_MatchDirectionalInput: 0
+  m_MatchDirectionalInput: 1
   m_TeleportTrigger: 0
   m_FilterSelectionByHitNormal: 0
   m_UpNormalToleranceDegrees: 30

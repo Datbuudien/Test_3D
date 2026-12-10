@@ -16,6 +16,11 @@ public class BootstrapLoader : MonoBehaviour
             return;
         }
 #endif
+        if (TryHostDirectly())
+        {
+            return;
+        }
+
         SceneManager.LoadScene(Constants.SCENE_SCENARIO_SETUP);
     }
 
@@ -30,5 +35,19 @@ public class BootstrapLoader : MonoBehaviour
         {
             SceneManager.LoadScene(Constants.SCENE_BOOTSTRAP);
         }
+    }
+
+    // Payload rong -> server tu chon nhan vat / vu khi dau catalog (NetworkSession.OnConnectionApproval).
+    // StartHost tu nap Gameplay; that bai (vd cong bi chiem) thi tra false de ve Setup hien loi
+    private static bool TryHostDirectly()
+    {
+        NetworkSession session = NetworkSession.Instance;
+        if (session == null || !session.SkipsScenarioSetup)
+        {
+            return false;
+        }
+
+        ushort port = (ushort)PlayerPrefs.GetInt(Constants.PREFS_LAST_PORT, Constants.DEFAULT_PORT);
+        return session.StartHost(new ConnectionPayload(), port);
     }
 }
