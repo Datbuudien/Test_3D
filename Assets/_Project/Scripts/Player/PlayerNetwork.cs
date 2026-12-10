@@ -17,6 +17,8 @@ public class PlayerNetwork : NetworkBehaviour
     [SerializeField] private CharacterController characterController;
     [SerializeField] private Transform cameraTarget;
     [SerializeField] private GrenadeNetwork grenades;
+    [Tooltip("VrRigController tren goc NET_Player. De trong = khong co che do VR.")]
+    [SerializeField] private VrRigController vrRig;
 
     private readonly NetworkVariable<FixedString64Bytes> characterId = new NetworkVariable<FixedString64Bytes>(
         default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -24,8 +26,6 @@ public class PlayerNetwork : NetworkBehaviour
         default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private readonly NetworkVariable<int> equippedSlot = new NetworkVariable<int>(
         0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-
-    private VrRigController vrRig;
 
     private string pendingCharacterId = string.Empty;
     private string pendingWeaponId = string.Empty;
@@ -45,6 +45,8 @@ public class PlayerNetwork : NetworkBehaviour
     public bool IsHostPlayer => OwnerClientId == NetworkManager.ServerClientId;
     public string CharacterId => characterId.Value.ToString();
     public string WeaponId => weaponId.Value.ToString();
+    // LocalPlayerBinder doc de tat camera scene khi dang VR (Activate chay truoc LocalPlayerSpawnedEvent)
+    public bool IsVrActive => vrRig != null && vrRig.IsActive;
 
     // Enter Play Mode khong reload domain -> static con giu gia tri cua lan Play truoc
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -90,7 +92,6 @@ public class PlayerNetwork : NetworkBehaviour
             // Bat truoc ApplyLoadout: GrenadeThrower phai subscribe WeaponEquipped truoc khi Rebuild phat event (KI-19)
             SetOwnerComponentsEnabled(true);
             holder.WeaponEquipped += OnOwnerWeaponEquipped;
-            vrRig = GetComponentInChildren<VrRigController>(true);
             if (vrRig != null)
             {
                 vrRig.Activate();

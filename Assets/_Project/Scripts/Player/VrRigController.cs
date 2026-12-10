@@ -1,116 +1,120 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Jump;
 
 // Che do VR cho nhan vat local. Dat tren goc NET_Player; XR Origin la con va TAT san tren prefab.
-// Chi owner goi Activate() va chi khi vrEnabled = true -> desktop va nhan vat remote giu nguyen hanh vi cu.
+// Chi owner goi Activate() (PlayerNetwork) va chi khi vrEnabled = true -> desktop va nhan vat remote giu nguyen hanh vi cu.
+// Analog trai di qua action Move cua InputReader. Analog phai KHONG xoay man hinh (gay chong mat):
+// no chi xoay mui ten huong teleport cua XRI (Teleportation Area bat Match Directional Input).
+// Camera scene do LocalPlayerBinder tat khi thay PlayerNetwork.IsVrActive.
 public class VrRigController : MonoBehaviour
 {
-    private const string LEFT_STICK_PATH = "<XRController>{LeftHand}/joystick";
-    private const float STICK_DEADZONE = 0.15f;
-
     [Tooltip("Tick de bat che do VR cho nhan vat local. Bo tick = chay nhu desktop.")]
     [SerializeField] private bool vrEnabled = false;
     [SerializeField] private GameObject xrOriginRoot;
     [SerializeField] private Camera xrCamera;
     [SerializeField] private PlayerMovement movement;
     [SerializeField] private InputReader inputReader;
+    [Tooltip("PlayerSpawner tren goc NET_Player: bao visual moi de an than cua chinh minh.")]
+    [SerializeField] private PlayerSpawner spawner;
+    [Tooltip("Menu VR (nut A tay phai), TAT san tren prefab.")]
+    [SerializeField] private VrMenuPanel menuPanel;
+    [Tooltip("JumpProvider cua XR Origin (Locomotion/Jump). Rig Starter Assets gan nut A cho Jump -> tat khi vao VR.")]
+    [SerializeField] private JumpProvider rigJump;
 
-    private Vector2Control leftStick;
-    private bool isActive;
-    private CharacterVisual hiddenVisual;
+    public bool IsActive { get; private set; }
 
-    public bool IsActive => isActive;
+    void OnEnable()
+    {
+        if (spawner != null)
+        {
+            spawner.VisualChanged += OnVisualChanged;
+        }
+    }
+
+    void OnDisable()
+    {
+        if (spawner != null)
+        {
+            spawner.VisualChanged -= OnVisualChanged;
+        }
+    }
 
     public void Activate()
     {
-        if (!vrEnabled || isActive)
+        if (!vrEnabled || IsActive)
         {
             return;
         }
 
-        if (xrOriginRoot == null || xrCamera == null || movement == null || inputReader == null)
+        if (xrOriginRoot == null || xrCamera == null || movement == null || inputReader == null || spawner == null)
         {
 #if UNITY_EDITOR
-            Debug.LogError($"{nameof(VrRigController)} on '{name}' is missing references.", this);
+            Debug.LogError($"{nameof(VrRigController)} on '{name}' needs XR Origin Root, XR Camera, Movement, Input Reader and Spawner assigned in the Inspector.", this);
 #endif
             return;
         }
 
-        isActive = true;
-        xrOriginRoot.SetActive(true);
-        DisableSceneMainCameras();
-
-        leftStick = InputSystem.FindControl(LEFT_STICK_PATH) as Vector2Control;
-        if (leftStick == null)
+        IsActive = true;
+        if (rigJump != null)
         {
-            Debug.LogWarning($"{nameof(VrRigController)}: khong tim thay '{LEFT_STICK_PATH}'. Kiem tra tay cau Oculus Touch da bat trong OpenXR.");
+            rigJump.enabled = false;
+        }
+
+        xrOriginRoot.SetActive(true);
+        // Huong di chuyen theo dau nguoi choi, khong theo camera scene
+        movement.SetCameraTransform(xrCamera.transform);
+        // Can trai chi tinh tien; quay nguoi bang cach quay dau that, khong xoay root (chong chong mat)
+        movement.SetRotateTowardsMovement(false);
+        SetBodyVisible(spawner.CurrentVisual, false);
+        if (menuPanel != null)
+        {
+            menuPanel.enabled = true;
         }
     }
 
     public void Deactivate()
     {
-        if (!isActive)
+        if (!IsActive)
         {
             return;
         }
 
-        isActive = false;
-        inputReader.SetMove(Vector2.zero);
+        IsActive = false;
+        if (movement != null)
+        {
+            movement.SetRotateTowardsMovement(true);
+        }
+
+        if (menuPanel != null)
+        {
+            menuPanel.enabled = false;
+        }
+
+        if (spawner != null)
+        {
+            SetBodyVisible(spawner.CurrentVisual, true);
+        }
+
         if (xrOriginRoot != null)
         {
             xrOriginRoot.SetActive(false);
         }
     }
 
-    void Update()
+    // Visual moi (doi nhan vat) sinh sau Activate -> an lai. Chi tat Renderer tren owner: nguoi khac van thay ban
+    private void OnVisualChanged(CharacterVisual visual)
     {
-        if (!isActive)
+        if (IsActive)
         {
-            return;
+            SetBodyVisible(visual, false);
         }
-
-        HideOwnBodyVisual();
-
-        // Huong di chuyen theo dau nguoi choi, khong theo camera scene
-        movement.SetCameraTransform(xrCamera.transform);
-
-        Vector2 stick = leftStick != null ? leftStick.ReadValue() : Vector2.zero;
-        if (stick.sqrMagnitude < STICK_DEADZONE * STICK_DEADZONE)
-        {
-            stick = Vector2.zero;
-        }
-
-        inputReader.SetMove(stick);
     }
 
-    // Visual duoc tao sau khi Activate (PlayerSpawner.Apply), nen kiem tra moi frame.
-    // Chi tat Renderer tren owner: nguoi choi khac van thay nhan vat cua ban.
-    private void HideOwnBodyVisual()
+    private static void SetBodyVisible(CharacterVisual visual, bool isVisible)
     {
-        CharacterVisual visual = transform.GetComponentInChildren<CharacterVisual>(true);
-        if (visual == null || visual == hiddenVisual)
+        if (visual != null)
         {
-            return;
-        }
-
-        foreach (Renderer renderer in visual.GetComponentsInChildren<Renderer>(true))
-        {
-            renderer.enabled = false;
-        }
-
-        hiddenVisual = visual;
-    }
-
-    // Camera Main cua scene (Cinemachine) khong duoc ve song song voi camera VR
-    private void DisableSceneMainCameras()
-    {
-        foreach (Camera candidate in Object.FindObjectsByType<Camera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-        {
-            if (candidate.CompareTag("MainCamera") && !candidate.transform.IsChildOf(transform))
-            {
-                candidate.gameObject.SetActive(false);
-            }
+            visual.SetBodyVisible(isVisible);
         }
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // Doi visual + loadout theo id nhan tu mang (PlayerNetwork goi Apply tren moi may, ke ca client join muon)
@@ -10,6 +11,11 @@ public class PlayerSpawner : MonoBehaviour
     [SerializeField] private Transform visualParent;
 
     private string appliedCharacterId = string.Empty;
+
+    // Visual moi duoc Instantiate (doi nhan vat) -> VrRigController an than tren owner VR
+    public event Action<CharacterVisual> VisualChanged;
+
+    public CharacterVisual CurrentVisual => currentVisual;
 
     public void Apply(string characterId, string weaponId)
     {
@@ -51,6 +57,7 @@ public class PlayerSpawner : MonoBehaviour
 
         currentVisual = visual;
         appliedCharacterId = character.Id;
+        VisualChanged?.Invoke(visual);
         return visual;
     }
 

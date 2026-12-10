@@ -13,6 +13,7 @@ public class LocalPlayerBinder : MonoBehaviour
     [SerializeField] private ScenarioPositionRecorder positionRecorder;
 
     private PlayerNetwork boundPlayer;
+    private bool isMainCameraHidden;
 
     void OnEnable()
     {
@@ -61,9 +62,19 @@ public class LocalPlayerBinder : MonoBehaviour
             cinemachineCamera.PreviousStateIsValid = false;
         }
 
+        // VR: camera trong XR Origin thay camera scene, hai camera khong duoc ve song song;
+        // huong di chuyen VrRigController da noi vao dau nguoi choi
         if (mainCamera != null)
         {
-            player.Movement.SetCameraTransform(mainCamera);
+            if (player.IsVrActive)
+            {
+                mainCamera.gameObject.SetActive(false);
+                isMainCameraHidden = true;
+            }
+            else
+            {
+                player.Movement.SetCameraTransform(mainCamera);
+            }
         }
 
         if (hud != null)
@@ -100,6 +111,13 @@ public class LocalPlayerBinder : MonoBehaviour
         {
             cinemachineCamera.Follow = null;
         }
+
+        if (isMainCameraHidden && mainCamera != null)
+        {
+            mainCamera.gameObject.SetActive(true);
+        }
+
+        isMainCameraHidden = false;
 
         if (hud != null)
         {

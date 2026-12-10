@@ -15,6 +15,8 @@ public class PlayerMovement : MonoBehaviour
 
     private Vector2 moveInput;
     private float verticalVelocity;
+    // VR: XR Origin nam duoi root -> xoay root la xoay ca tam nhin, va huong di lai tinh theo dau nen vong xoay khong dung
+    private bool rotateTowardsMovement = true;
 
     public bool IsMoving { get; private set; }
     public Vector3 Velocity { get; private set; }
@@ -74,7 +76,7 @@ public class PlayerMovement : MonoBehaviour
         Velocity = characterController.velocity;
 
         IsMoving = direction.sqrMagnitude > DIRECTION_EPSILON_SQR;
-        if (IsMoving)
+        if (IsMoving && rotateTowardsMovement)
         {
             RotateTowards(direction);
         }
@@ -83,6 +85,11 @@ public class PlayerMovement : MonoBehaviour
     public void SetCameraTransform(Transform newCameraTransform)
     {
         cameraTransform = newCameraTransform;
+    }
+
+    public void SetRotateTowardsMovement(bool value)
+    {
+        rotateTowardsMovement = value;
     }
 
     private void OnMoveChanged(Vector2 input)

@@ -12,6 +12,7 @@ public class InputReader : MonoBehaviour
     private const string ACTION_WEAPON_2 = "Weapon2";
     private const string ACTION_BACK = "Back";
     private const string ACTION_SAVE_POSITIONS = "SavePositions";
+    private const string ACTION_TOGGLE_MENU = "ToggleMenu";
     private const int WEAPON_SLOT_1 = 0;
     private const int WEAPON_SLOT_2 = 1;
 
@@ -25,10 +26,12 @@ public class InputReader : MonoBehaviour
     private InputAction weapon2Action;
     private InputAction backAction;
     private InputAction savePositionsAction;
+    private InputAction toggleMenuAction;
 
     public event Action<Vector2> MoveChanged;
     public event Action BackPressed;
     public event Action SavePositionsPressed;
+    public event Action MenuTogglePressed;
     public event Action PullPinPressed;
     public event Action ThrowStarted;
     public event Action ThrowReleased;
@@ -55,6 +58,7 @@ public class InputReader : MonoBehaviour
         weapon2Action = playerMap.FindAction(ACTION_WEAPON_2, throwIfNotFound: true);
         backAction = playerMap.FindAction(ACTION_BACK, throwIfNotFound: true);
         savePositionsAction = playerMap.FindAction(ACTION_SAVE_POSITIONS, throwIfNotFound: true);
+        toggleMenuAction = playerMap.FindAction(ACTION_TOGGLE_MENU, throwIfNotFound: true);
     }
 
     void OnEnable()
@@ -73,6 +77,7 @@ public class InputReader : MonoBehaviour
         weapon2Action.performed += OnWeapon2Performed;
         backAction.performed += OnBackPerformed;
         savePositionsAction.performed += OnSavePositionsPerformed;
+        toggleMenuAction.performed += OnToggleMenuPerformed;
         playerMap.Enable();
     }
 
@@ -93,15 +98,9 @@ public class InputReader : MonoBehaviour
         weapon2Action.performed -= OnWeapon2Performed;
         backAction.performed -= OnBackPerformed;
         savePositionsAction.performed -= OnSavePositionsPerformed;
+        toggleMenuAction.performed -= OnToggleMenuPerformed;
         playerMap.Disable();
         Move = Vector2.zero;
-    }
-
-    // Nguon input khac (vi du tay cam VR) day huong di chuyen vao cung luong voi Input Action
-    public void SetMove(Vector2 value)
-    {
-        Move = value;
-        MoveChanged?.Invoke(value);
     }
 
     private void OnMovePerformed(InputAction.CallbackContext context)
@@ -149,5 +148,10 @@ public class InputReader : MonoBehaviour
     private void OnSavePositionsPerformed(InputAction.CallbackContext context)
     {
         SavePositionsPressed?.Invoke();
+    }
+
+    private void OnToggleMenuPerformed(InputAction.CallbackContext context)
+    {
+        MenuTogglePressed?.Invoke();
     }
 }

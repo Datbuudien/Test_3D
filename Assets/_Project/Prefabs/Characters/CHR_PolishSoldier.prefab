@@ -77,6 +77,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterVisual
   rightHandSocket: {fileID: 8332518995819629250}
+  bodyRenderers:
+  - {fileID: 2856676552617439165}
+  - {fileID: 3842020263122828349}
+  - {fileID: 1106421545873771494}
+  - {fileID: 5113903796063094800}
+  - {fileID: 7086173558576692029}
+  - {fileID: 8634483294823281335}
+  - {fileID: 2235905231137233731}
+  - {fileID: 1412327670673064132}
+  - {fileID: 1139455964574990801}
+  - {fileID: 8742473914586015116}
+  - {fileID: 560901297710979126}
 --- !u!1001 &7118085321206327681
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -165,6 +177,41 @@ PrefabInstance:
       addedObject: {fileID: 8332518995819629250}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: -5645937942226959685, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+--- !u!137 &560901297710979126 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -1945488927541251657, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+  m_PrefabInstance: {fileID: 7118085321206327681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &1106421545873771494 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7895452718025269863, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+  m_PrefabInstance: {fileID: 7118085321206327681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &1139455964574990801 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -1362147798566459312, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+  m_PrefabInstance: {fileID: 7118085321206327681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &1412327670673064132 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -1058033193858324155, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+  m_PrefabInstance: {fileID: 7118085321206327681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &2235905231137233731 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -157904073369865534, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+  m_PrefabInstance: {fileID: 7118085321206327681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &2856676552617439165 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -4220874700829505988, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+  m_PrefabInstance: {fileID: 7118085321206327681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &3842020263122828349 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6312109269905118652, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+  m_PrefabInstance: {fileID: 7118085321206327681}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &4324081760447363091 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6830480217817551250, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
@@ -173,5 +220,25 @@ Transform:
 --- !u!4 &4920330299213512305 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2774220344278030320, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+  m_PrefabInstance: {fileID: 7118085321206327681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &5113903796063094800 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2607787089251541393, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+  m_PrefabInstance: {fileID: 7118085321206327681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &7086173558576692029 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -9178439754296438084, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+  m_PrefabInstance: {fileID: 7118085321206327681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &8634483294823281335 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7702461385895011530, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
+  m_PrefabInstance: {fileID: 7118085321206327681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &8742473914586015116 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7234182508401112051, guid: de0ea9943e2b61148bd7f71c400083b5, type: 3}
   m_PrefabInstance: {fileID: 7118085321206327681}
   m_PrefabAsset: {fileID: 0}
