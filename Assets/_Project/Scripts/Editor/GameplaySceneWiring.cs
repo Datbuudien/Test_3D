@@ -71,7 +71,7 @@ internal static class GameplaySceneWiring
 
     private static Camera FindMainCamera()
     {
-        foreach (Camera candidate in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (Camera candidate in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include))
         {
             if (candidate.CompareTag(MAIN_CAMERA_TAG))
             {

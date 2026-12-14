@@ -1,0 +1,5 @@
+E:/project_Unity/Test_3D/.utmp/RelWithDebInfo/5r5x6m1x/arm64-v8a/CMakeFiles/edit_cache.dir
+E:/project_Unity/Test_3D/.utmp/RelWithDebInfo/5r5x6m1x/arm64-v8a/CMakeFiles/rebuild_cache.dir
+E:/project_Unity/Test_3D/.utmp/RelWithDebInfo/5r5x6m1x/arm64-v8a/GameActivity/CMakeFiles/game.dir
+E:/project_Unity/Test_3D/.utmp/RelWithDebInfo/5r5x6m1x/arm64-v8a/GameActivity/CMakeFiles/edit_cache.dir
+E:/project_Unity/Test_3D/.utmp/RelWithDebInfo/5r5x6m1x/arm64-v8a/GameActivity/CMakeFiles/rebuild_cache.dir

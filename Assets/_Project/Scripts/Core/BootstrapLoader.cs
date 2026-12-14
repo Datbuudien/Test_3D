@@ -1,21 +1,11 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Scene Bootstrap chi dung de khoi tao NetworkManager mot lan roi chuyen sang man chon kich ban
+// Scene Bootstrap chi dung de khoi tao NetworkManager mot lan roi vao Gameplay (tu Host) hoac man chon kich ban
 public class BootstrapLoader : MonoBehaviour
 {
-    // TAM THOI de test XR: true = trong Editor, Bootstrap se chuyen thang sang DemoScene. Dat false (hoac xoa khoi file) sau khi test xong.
-    private const bool TEST_XR_IN_DEMO_SCENE = false;
-
     void Start()
     {
-#if UNITY_EDITOR
-        if (TEST_XR_IN_DEMO_SCENE)
-        {
-            SceneManager.LoadScene("DemoScene");
-            return;
-        }
-#endif
         if (TryHostDirectly())
         {
             return;

@@ -14,6 +14,8 @@ public class TimeOfDayController : MonoBehaviour
     // Diem dau + toi da 1 buoi trung gian + diem cuoi
     private const int MAX_WAYPOINTS = 3;
     private const int SH_COEFFICIENT_COUNT = 9;
+    private const int SH_CHANNEL_COUNT = 3;
+    private const int BAKED_AMBIENT_LENGTH = SH_CHANNEL_COUNT * SH_COEFFICIENT_COUNT;
 
     private static readonly int ZENITH_COLOR_ID = Shader.PropertyToID("_ZenithColor");
     private static readonly int HORIZON_COLOR_ID = Shader.PropertyToID("_HorizonColor");
@@ -192,6 +194,11 @@ public class TimeOfDayController : MonoBehaviour
             cloudShadeColor = new Color(0.04f, 0.05f, 0.07f),
             starIntensity = 1f,
         });
+    // Ambient probe cua scene, TimeOfDayAmbientBaker ghi vao luc build (scene mo du LightingData nhu trong Editor).
+    // Doc RenderSettings.ambientProbe trong Awake o ban build co the ra probe cua scene truoc / dang nap do
+    // (Bootstrap -> ScenarioSetup -> Gameplay) -> mat trong bong ram mau sai theo huong be mat. Rong = Play trong Editor
+    [HideInInspector]
+    [SerializeField] private float[] bakedAmbientProbe;
 
     private readonly LightingPreset[] waypoints = new LightingPreset[MAX_WAYPOINTS];
     private Material skyboxInstance;
@@ -228,7 +235,7 @@ public class TimeOfDayController : MonoBehaviour
             return;
         }
 
-        baseAmbientProbe = RenderSettings.ambientProbe;
+        baseAmbientProbe = HasBakedAmbientProbe() ? ReadBakedAmbientProbe() : RenderSettings.ambientProbe;
     }
 
     void OnEnable()
@@ -315,9 +322,43 @@ public class TimeOfDayController : MonoBehaviour
         SetCurrent(timeOfDay);
     }
 
+#if UNITY_EDITOR
+    // Chi TimeOfDayAmbientBaker goi luc build: ghi vao ban sao scene trong build, scene goc tren dia khong doi
+    public void StoreBakedAmbientProbe(SphericalHarmonicsL2 probe)
+    {
+        bakedAmbientProbe = new float[BAKED_AMBIENT_LENGTH];
+        for (int channel = 0; channel < SH_CHANNEL_COUNT; channel++)
+        {
+            for (int coefficient = 0; coefficient < SH_COEFFICIENT_COUNT; coefficient++)
+            {
+                bakedAmbientProbe[channel * SH_COEFFICIENT_COUNT + coefficient] = probe[channel, coefficient];
+            }
+        }
+    }
+#endif
+
     private void OnTimeOfDayRequested(ref TimeOfDayRequestedEvent eventData)
     {
         TransitionTo(eventData.TimeOfDay);
+    }
+
+    private bool HasBakedAmbientProbe()
+    {
+        return bakedAmbientProbe != null && bakedAmbientProbe.Length == BAKED_AMBIENT_LENGTH;
+    }
+
+    private SphericalHarmonicsL2 ReadBakedAmbientProbe()
+    {
+        SphericalHarmonicsL2 probe = new SphericalHarmonicsL2();
+        for (int channel = 0; channel < SH_CHANNEL_COUNT; channel++)
+        {
+            for (int coefficient = 0; coefficient < SH_COEFFICIENT_COUNT; coefficient++)
+            {
+                probe[channel, coefficient] = bakedAmbientProbe[channel * SH_COEFFICIENT_COUNT + coefficient];
+            }
+        }
+
+        return probe;
     }
 
     private LightingPreset EvaluatePath(float t)

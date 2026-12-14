@@ -338,7 +338,7 @@ internal static class ScorchDecalBuilder
         int groundLayer = LayerMask.NameToLayer(Constants.LAYER_GROUND);
         uint environmentBit = 1u << environmentLayer;
         int count = 0;
-        foreach (Renderer environmentRenderer in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (Renderer environmentRenderer in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include))
         {
             if (environmentRenderer.gameObject.layer != groundLayer)
             {

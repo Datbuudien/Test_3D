@@ -29,7 +29,7 @@ internal static class NetworkPropsBuilder
         Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
         int groundLayer = LayerMask.NameToLayer(Constants.LAYER_GROUND);
         int count = 0;
-        foreach (Rigidbody body in Object.FindObjectsByType<Rigidbody>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (Rigidbody body in Object.FindObjectsByType<Rigidbody>(FindObjectsInactive.Include))
         {
             if (!IsScenePhysicsProp(body, groundLayer))
             {
