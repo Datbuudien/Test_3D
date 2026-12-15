@@ -3690,6 +3690,7 @@ GameObject:
   - component: {fileID: 502924130}
   - component: {fileID: 502924129}
   - component: {fileID: 502924132}
+  - component: {fileID: 502924133}
   - component: {fileID: 502924131}
   m_Layer: 0
   m_Name: Vehicle_Lamborghini
@@ -3846,16 +3847,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27de19a04dc4a644ca928d2721d4cbab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VehicleEngineAudio
+  vehicle: {fileID: 502924127}
   engineSource: {fileID: 502924132}
+  engineFilter: {fileID: 502924133}
   speedForMaxPitch: 8
-  idlePitch: 0.8
-  maxPitch: 1.6
-  idleVolume: 0.4
-  maxVolume: 0.9
+  idlePitch: 0.6
+  maxPitch: 1
+  pitchResponse: 5
   accelerationForFullThrottle: 2.5
-  throttlePitchBoost: 0.15
-  throttleVolumeBoost: 0.1
-  response: 6
+  cruiseThrottle: 0.6
+  throttleResponse: 4
+  offThrottleCutoff: 600
+  fullThrottleCutoff: 3000
+  idleVolume: 0.45
+  maxVolume: 0.9
+  offThrottleVolumeScale: 0.65
 --- !u!82 &502924132
 AudioSource:
   m_ObjectHideFlags: 0
@@ -3867,7 +3873,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 0db0a3345e3fe0340a0aeb26def0080f, type: 3}
+  m_Resource: {fileID: 8300000, guid: bafeccddab9843afa4d0d289d145df9b, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -3876,7 +3882,7 @@ AudioSource:
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 0.5
+  DopplerLevel: 0
   MinDistance: 3
   MaxDistance: 60
   Pan2D: 0
@@ -3944,6 +3950,31 @@ AudioSource:
     - serializedVersion: 3
       time: 0
       value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!169 &502924133
+AudioLowPassFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 502924125}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_LowpassResonanceQ: 1
+  lowpassLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.22727273
       inSlope: 0
       outSlope: 0
       tangentMode: 0

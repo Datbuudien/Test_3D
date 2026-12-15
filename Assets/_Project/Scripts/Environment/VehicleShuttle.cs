@@ -153,6 +153,22 @@ public class VehicleShuttle : MonoBehaviour
     }
 #endif
 
+    // Toc do (m/s) va gia toc (m/s2, am = dang phanh) tai thoi diem hien tai, doc thang tu bang toc do cua duong chay
+    public void GetMotion(out float speed, out float acceleration)
+    {
+        speed = 0f;
+        acceleration = 0f;
+        if (speeds == null || loopTime <= 0f)
+        {
+            return;
+        }
+
+        FindPhase(GetTime(), out int index, out int next, out float fraction);
+        speed = Mathf.Lerp(speeds[index], speeds[next], fraction);
+        float duration = times[index + 1] - times[index];
+        acceleration = duration > 0f ? (speeds[next] - speeds[index]) / duration : 0f;
+    }
+
     // Trong FixedUpdate, Time.timeAsDouble la gio fixed (deu tung buoc) con ServerTime chi cap nhat moi frame
     // -> luu do lech server-local moi frame, cong vao gio hien tai thay vi doc ServerTime truc tiep
     private double GetTime()
@@ -178,13 +194,18 @@ public class VehicleShuttle : MonoBehaviour
 
     private void EvaluatePose(double time, out Vector3 position, out Quaternion rotation)
     {
-        float phase = (float)((time + startOffset * loopTime) % loopTime);
-        int index = FindSegment(phase);
-        int next = (index + 1) % posePositions.Length;
-        float duration = times[index + 1] - times[index];
-        float fraction = duration > 0f ? Mathf.Clamp01((phase - times[index]) / duration) : 0f;
+        FindPhase(time, out int index, out int next, out float fraction);
         position = Vector3.Lerp(posePositions[index], posePositions[next], fraction);
         rotation = Quaternion.Slerp(poseRotations[index], poseRotations[next], fraction);
+    }
+
+    private void FindPhase(double time, out int index, out int next, out float fraction)
+    {
+        float phase = (float)((time + startOffset * loopTime) % loopTime);
+        index = FindSegment(phase);
+        next = (index + 1) % speeds.Length;
+        float duration = times[index + 1] - times[index];
+        fraction = duration > 0f ? Mathf.Clamp01((phase - times[index]) / duration) : 0f;
     }
 
     // Mat duong la collider tinh, khong doi luc choi -> do 1 lan cho ca vong.
