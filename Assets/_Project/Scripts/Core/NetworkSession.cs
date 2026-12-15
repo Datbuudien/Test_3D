@@ -27,6 +27,8 @@ public class NetworkSession : MonoBehaviour
     private bool wasConnected;
     private bool closedByRemote;
     private bool hasRaisedEnding;
+    // Menu VR bam Quit: thoat han game du co dang bat man Setup hay khong (trong kinh khong dung duoc man Setup)
+    private bool quitAfterLeave;
     private ConnectionStatus? forcedStopStatus;
 
     // Ngoai le singleton duy nhat (KI-22): song xuyen scene, Setup/Gameplay khong gan Inspector toi object cua Bootstrap duoc.
@@ -131,6 +133,23 @@ public class NetworkSession : MonoBehaviour
         isSessionActive = false;
         SetStatus(ConnectionStatus.Idle);
         LoadSetupScene();
+    }
+
+    // Roi phien nhu Leave (Shutdown NGO tu te, nguoi khac thay minh thoat) roi tat game thay vi ve Setup
+    public void LeaveAndQuit()
+    {
+        quitAfterLeave = true;
+        Leave();
+    }
+
+    // Application.Quit bi bo qua trong Editor -> dung Play Mode, khong de ket o Gameplay da mat mang
+    public static void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     public bool TryGetPayload(ulong clientId, out ConnectionPayload payload)
@@ -295,7 +314,7 @@ public class NetworkSession : MonoBehaviour
     private void LoadSetupScene()
     {
         // Bo qua Setup: roi phien chu dong (Esc) = thoat game. Phien hong van ve Setup de nguoi choi thay ly do
-        if (SkipsScenarioSetup && Status == ConnectionStatus.Idle)
+        if (quitAfterLeave || (SkipsScenarioSetup && Status == ConnectionStatus.Idle))
         {
             QuitGame();
             return;
@@ -305,16 +324,6 @@ public class NetworkSession : MonoBehaviour
         {
             SceneManager.LoadScene(Constants.SCENE_SCENARIO_SETUP);
         }
-    }
-
-    // Application.Quit bi bo qua trong Editor -> dung Play Mode, khong de ket o Gameplay da mat mang
-    private static void QuitGame()
-    {
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
     }
 
     private string ResolveCharacterId(string characterId)

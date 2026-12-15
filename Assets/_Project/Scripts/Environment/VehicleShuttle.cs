@@ -52,6 +52,9 @@ public class VehicleShuttle : MonoBehaviour
     private Vector3[] tangents;
     private float[] speeds;
     private float[] times;
+    // Vi tri + huong xe tinh san tai tung diem mau luc load -> khi chay chi noi suy, khong raycast
+    private Vector3[] posePositions;
+    private Quaternion[] poseRotations;
     private float loopTime;
     private double serverTimeOffset;
     private readonly RaycastHit[] groundHits = new RaycastHit[GROUND_HIT_BUFFER_SIZE];
@@ -80,6 +83,12 @@ public class VehicleShuttle : MonoBehaviour
 #endif
     }
 
+    // Start (khong Awake): collider mat dat trong scene phai san sang truoc khi do
+    void Start()
+    {
+        BakePoses();
+    }
+
     void Update()
     {
         RefreshServerTimeOffset();
@@ -88,7 +97,7 @@ public class VehicleShuttle : MonoBehaviour
             return;
         }
 
-        EvaluatePose(GetTime(), transform.rotation, out Vector3 position, out Quaternion rotation);
+        EvaluatePose(GetTime(), out Vector3 position, out Quaternion rotation);
         transform.SetPositionAndRotation(position, rotation);
     }
 
@@ -100,7 +109,7 @@ public class VehicleShuttle : MonoBehaviour
             return;
         }
 
-        EvaluatePose(GetTime(), body.rotation, out Vector3 position, out Quaternion rotation);
+        EvaluatePose(GetTime(), out Vector3 position, out Quaternion rotation);
         body.MovePosition(position);
         body.MoveRotation(rotation);
     }
@@ -109,9 +118,9 @@ public class VehicleShuttle : MonoBehaviour
     // Sua thong so trong Play Mode thay ngay (do cao, toc do...) thay vi phai dung Play de Awake dung lai path
     void OnValidate()
     {
-        if (Application.isPlaying && positions != null)
+        if (Application.isPlaying && positions != null && TryBuildPath())
         {
-            TryBuildPath();
+            BakePoses();
         }
     }
 
@@ -120,6 +129,12 @@ public class VehicleShuttle : MonoBehaviour
         if (!TryBuildPath())
         {
             return;
+        }
+
+        // Keo waypoint trong Play Mode lam doi so diem mau -> pose phai tinh lai cung luc, neu khong lech chi so mang
+        if (Application.isPlaying)
+        {
+            BakePoses();
         }
 
         float speedRange = Mathf.Max(MIN_SPEED, maxSpeed - minSpeed);
@@ -161,22 +176,41 @@ public class VehicleShuttle : MonoBehaviour
         }
     }
 
-    private void EvaluatePose(double time, Quaternion fallbackRotation, out Vector3 position, out Quaternion rotation)
+    private void EvaluatePose(double time, out Vector3 position, out Quaternion rotation)
     {
         float phase = (float)((time + startOffset * loopTime) % loopTime);
         int index = FindSegment(phase);
-        int next = (index + 1) % positions.Length;
+        int next = (index + 1) % posePositions.Length;
         float duration = times[index + 1] - times[index];
         float fraction = duration > 0f ? Mathf.Clamp01((phase - times[index]) / duration) : 0f;
+        position = Vector3.Lerp(posePositions[index], posePositions[next], fraction);
+        rotation = Quaternion.Slerp(poseRotations[index], poseRotations[next], fraction);
+    }
 
+    // Mat duong la collider tinh, khong doi luc choi -> do 1 lan cho ca vong.
+    // Mat duong ma di chuyen duoc thi phai goi lai ham nay
+    private void BakePoses()
+    {
+        int count = positions.Length;
+        Vector3[] newPosePositions = new Vector3[count];
+        Quaternion[] newPoseRotations = new Quaternion[count];
+        for (int i = 0; i < count; i++)
+        {
+            ComputePose(positions[i], tangents[i], out newPosePositions[i], out newPoseRotations[i]);
+        }
+
+        posePositions = newPosePositions;
+        poseRotations = newPoseRotations;
+    }
+
+    private void ComputePose(Vector3 rearAxlePosition, Vector3 heading, out Vector3 position, out Quaternion rotation)
+    {
         // Truc sau bam duong chay va xe huong theo tiep tuyen tai do: van toc truc sau luon doc than xe nen banh sau
         // khong truot ngang khi cua, dau xe tu vong rong ra ngoai nhu xe that. Dat tam xe o giua thi duoi xe quet ngang
-        Vector3 rearAxlePosition = Vector3.Lerp(positions[index], positions[next], fraction);
-        Vector3 heading = Vector3.Lerp(tangents[index], tangents[next], fraction);
         Vector3 flatHeading = Vector3.ProjectOnPlane(heading, Vector3.up);
         if (!followGround || flatHeading.sqrMagnitude <= 0f)
         {
-            rotation = heading.sqrMagnitude > 0f ? Quaternion.LookRotation(heading, Vector3.up) : fallbackRotation;
+            rotation = heading.sqrMagnitude > 0f ? Quaternion.LookRotation(heading, Vector3.up) : transform.rotation;
             position = rearAxlePosition + rotation * Vector3.forward * rearAxleOffset;
             return;
         }

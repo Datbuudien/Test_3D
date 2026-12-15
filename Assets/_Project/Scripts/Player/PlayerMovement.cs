@@ -17,6 +17,8 @@ public class PlayerMovement : MonoBehaviour
     private float verticalVelocity;
     // VR: XR Origin nam duoi root -> xoay root la xoay ca tam nhin, va huong di lai tinh theo dau nen vong xoay khong dung
     private bool rotateTowardsMovement = true;
+    // VR chi teleport: bo qua can trai nhung van giu trong luc (teleport len box / xuong doc van roi cham dat)
+    private bool isMoveInputEnabled = true;
 
     public bool IsMoving { get; private set; }
     public Vector3 Velocity { get; private set; }
@@ -92,6 +94,11 @@ public class PlayerMovement : MonoBehaviour
         rotateTowardsMovement = value;
     }
 
+    public void SetMoveInputEnabled(bool value)
+    {
+        isMoveInputEnabled = value;
+    }
+
     private void OnMoveChanged(Vector2 input)
     {
         moveInput = input;
@@ -99,6 +106,11 @@ public class PlayerMovement : MonoBehaviour
 
     private Vector3 CalculateMoveDirection()
     {
+        if (!isMoveInputEnabled)
+        {
+            return Vector3.zero;
+        }
+
         Vector3 forward = Vector3.forward;
         Vector3 right = Vector3.right;
         if (cameraTransform != null)

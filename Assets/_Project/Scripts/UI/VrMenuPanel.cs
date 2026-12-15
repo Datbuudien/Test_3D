@@ -2,7 +2,8 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-// Menu VR tren NET_Player: nut A tay cam phai (InputReader.MenuTogglePressed) bat/tat bang chon buoi + nut Quit dong bang.
+// Menu VR tren NET_Player: nut A tay cam phai (InputReader.MenuTogglePressed) bat/tat bang chon buoi + nut Quit thoat game.
+// Dong bang = bam lai nut A.
 // TAT san tren prefab; VrRigController bat khi vao VR -> nhan vat remote / desktop khong co menu.
 // Doi buoi gui TimeOfDayRequestedEvent cho TimeOfDayController trong scene (KI-34)
 public class VrMenuPanel : MonoBehaviour
@@ -34,6 +35,8 @@ public class VrMenuPanel : MonoBehaviour
     [Tooltip("Thoi gian chuyen mau khi tro vao / roi khoi o (giay).")]
     [SerializeField] private float colorFadeDuration = 0.05f;
 
+    private bool isPrewarmed;
+
     public bool IsOpen => menuRoot != null && menuRoot.activeSelf;
 
     void Awake()
@@ -51,7 +54,7 @@ public class VrMenuPanel : MonoBehaviour
         AddListener(noonButton, OnNoonClicked);
         AddListener(afternoonButton, OnAfternoonClicked);
         AddListener(nightButton, OnNightClicked);
-        AddListener(quitButton, Close);
+        AddListener(quitButton, OnQuitClicked);
         ApplyColors(morningButton, normalColor, hoverColor);
         ApplyColors(noonButton, normalColor, hoverColor);
         ApplyColors(afternoonButton, normalColor, hoverColor);
@@ -67,6 +70,7 @@ public class VrMenuPanel : MonoBehaviour
             return;
         }
 
+        PrewarmMenu();
         inputReader.MenuTogglePressed += OnMenuTogglePressed;
         EventManager.SubscribeTo<TimeOfDayChangedEvent>(OnTimeOfDayChanged);
         // Nhan vat spawn sau khi scene da ap buoi mac dinh -> da lo su kien, doc trang thai hien tai
@@ -116,6 +120,21 @@ public class VrMenuPanel : MonoBehaviour
         }
     }
 
+    // Dung chu + layout 1 lan ngay luc vao VR (man hinh con dang che) -> lan dau bam A khong khung.
+    // Bat roi tat trong cung frame nen nguoi choi khong thay
+    private void PrewarmMenu()
+    {
+        if (isPrewarmed || menuRoot == null)
+        {
+            return;
+        }
+
+        isPrewarmed = true;
+        menuRoot.SetActive(true);
+        Canvas.ForceUpdateCanvases();
+        menuRoot.SetActive(false);
+    }
+
     private void OnMenuTogglePressed()
     {
         if (IsOpen)
@@ -145,6 +164,20 @@ public class VrMenuPanel : MonoBehaviour
     private void OnNightClicked()
     {
         RequestTimeOfDay(TimeOfDay.Night);
+    }
+
+    // Cung duong voi Esc tren desktop: roi phien mang tu te truoc (nguoi choi khac thay minh thoat) roi moi tat game
+    private void OnQuitClicked()
+    {
+        Close();
+        if (NetworkSession.Instance != null)
+        {
+            NetworkSession.Instance.LeaveAndQuit();
+            return;
+        }
+
+        // Chay thang Gameplay khong qua Bootstrap (khong co mang)
+        NetworkSession.QuitGame();
     }
 
     private void RequestTimeOfDay(TimeOfDay timeOfDay)
