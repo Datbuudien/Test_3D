@@ -186,6 +186,7 @@ public static class PineTreeOptimizer
     private static GameObject BuildPrefab(TreeSource source, MeshRenderer originalRenderer)
     {
         Directory.CreateDirectory(MESH_FOLDER);
+        Material[] materials = PineTreeWindMaterials.Convert(originalRenderer.sharedMaterials);
         GameObject tree = new GameObject(TREE_NAME) { layer = originalRenderer.gameObject.layer };
         try
         {
@@ -201,7 +202,7 @@ public static class PineTreeOptimizer
                 lodObject.transform.SetParent(tree.transform, false);
                 lodObject.AddComponent<MeshFilter>().sharedMesh = mesh;
                 MeshRenderer renderer = lodObject.AddComponent<MeshRenderer>();
-                renderer.sharedMaterials = originalRenderer.sharedMaterials;
+                renderer.sharedMaterials = materials;
                 renderer.shadowCastingMode = originalRenderer.shadowCastingMode;
                 renderer.receiveShadows = originalRenderer.receiveShadows;
                 lods[i] = new LOD(SCREEN_HEIGHTS[i], new Renderer[] { renderer });

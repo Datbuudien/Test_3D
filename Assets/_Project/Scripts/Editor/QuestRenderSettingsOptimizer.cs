@@ -15,6 +15,8 @@ public static class QuestRenderSettingsOptimizer
     private const string FOVEATION_FEATURE_ID = "com.unity.openxr.feature.foveatedrendering";
     private const string FOVEATION_API_PROPERTY = "m_foveatedRenderingApi";
     private const float SHADOW_DISTANCE = 30f;
+    // Du cho 2 den cot, moi den 1 o 1024
+    private const int LAMP_SHADOW_ATLAS = 2048;
 
     private const string GREEN_SWAT_MATERIAL_FOLDER = "Assets/_Project/Materials/Characters/CHR_GreenSwat";
     private const string PROPERTY_SURFACE = "_Surface";
@@ -35,6 +37,25 @@ public static class QuestRenderSettingsOptimizer
         pipeline.shadowDistance = SHADOW_DISTANCE;
         EditorUtility.SetDirty(pipeline);
         return $"HDR off, shadow distance {SHADOW_DISTANCE:0} m.";
+    }
+
+    // Asset Mobile tat bong cua den phu -> den cot khong do bong tren kinh. Chi ton GPU khi co den bat (ban dem)
+    public static string EnableLampShadows()
+    {
+        UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(MOBILE_PIPELINE_PATH);
+        if (pipeline == null)
+        {
+            return $"not found at {MOBILE_PIPELINE_PATH}.";
+        }
+
+        pipeline.additionalLightsShadowmapResolution = LAMP_SHADOW_ATLAS;
+        // URP khong cho gan truc tiep tu ngoai (internal set)
+        SerializedObject serialized = new SerializedObject(pipeline);
+        serialized.FindProperty("m_AdditionalLightShadowsSupported").boolValue = true;
+        serialized.FindProperty("m_AnyShadowsSupported").boolValue = true;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(pipeline);
+        return "enabled.";
     }
 
     // Can ca 2 cho: MetaQuestFeature ghi de len OpenXRSettings luc build

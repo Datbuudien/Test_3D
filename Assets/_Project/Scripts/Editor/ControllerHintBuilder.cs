@@ -52,7 +52,7 @@ public static class ControllerHintBuilder
         new CalloutSpec("Trigger", "<b>Trigger</b>  Press buttons", new Vector3(0.08f, -0.03f, 0.06f)),
     };
 
-    private readonly struct CalloutSpec
+    public readonly struct CalloutSpec
     {
         public readonly string PartName;
         public readonly string Text;
@@ -84,35 +84,14 @@ public static class ControllerHintBuilder
             }
 
             DestroyChild(hand, OLD_HINTS_NAME);
-            DestroyChild(hand, GROUP_NAME);
-
-            GameObject group = new GameObject(GROUP_NAME, typeof(ControllerHintPanel));
-            group.transform.SetParent(hand, false);
-            Material lineMaterial = AssetDatabase.GetBuiltinExtraResource<Material>(LINE_MATERIAL_RESOURCE);
-            Camera headCamera = head.GetComponent<Camera>();
-
-            System.Collections.Generic.List<ControllerCallout> callouts = new System.Collections.Generic.List<ControllerCallout>();
             System.Collections.Generic.List<string> missing = new System.Collections.Generic.List<string>();
-            foreach (CalloutSpec spec in CALLOUTS)
-            {
-                // Model tay cam la prefab long trong rig (ten 'Right Controller Visual'): tim nut theo ten duoi ca tay
-                Transform part = FindDeep(hand, spec.PartName);
-                if (part == null)
-                {
-                    missing.Add(spec.PartName);
-                    continue;
-                }
-
-                callouts.Add(CreateCallout(group.transform, hand, part, spec, headCamera, lineMaterial));
-            }
-
-            WireGroup(group.GetComponent<ControllerHintPanel>(), head, hand, callouts, contents.GetComponentInChildren<VrMenuPanel>(true));
+            int calloutCount = BuildGroup(hand, head, GROUP_NAME, CALLOUTS, contents.GetComponentInChildren<VrMenuPanel>(true), missing);
             PrefabUtility.SaveAsPrefabAsset(contents, PREFAB_PATH);
 
             string missingNote = missing.Count > 0 ? "\nMissing controller parts (skipped): " + string.Join(", ", missing) : string.Empty;
-            Debug.Log($"{LOG_PREFIX} Built {callouts.Count} callouts under '{RIGHT_CONTROLLER_NAME}'.{missingNote}");
+            Debug.Log($"{LOG_PREFIX} Built {calloutCount} callouts under '{RIGHT_CONTROLLER_NAME}'.{missingNote}");
             EditorUtility.DisplayDialog(DIALOG_TITLE,
-                $"Added {callouts.Count} button callouts to the right controller in NET_Player.{missingNote}\n" +
+                $"Added {calloutCount} button callouts to the right controller in NET_Player.{missingNote}\n" +
                 "Move the Callout_xx objects in the prefab to adjust label positions; the lines follow.",
                 DIALOG_OK);
         }
@@ -120,6 +99,34 @@ public static class ControllerHintBuilder
         {
             PrefabUtility.UnloadPrefabContents(contents);
         }
+    }
+
+    // Dung chung cho ca 2 tay (tay trai: VrFlashlightBuilder). Xoa nhom cu cung ten roi dung lai, tra ve so chu thich
+    public static int BuildGroup(Transform hand, Transform head, string groupName, CalloutSpec[] specs, VrMenuPanel menuPanel,
+        System.Collections.Generic.List<string> missing)
+    {
+        DestroyChild(hand, groupName);
+        GameObject group = new GameObject(groupName, typeof(ControllerHintPanel));
+        group.transform.SetParent(hand, false);
+        Material lineMaterial = AssetDatabase.GetBuiltinExtraResource<Material>(LINE_MATERIAL_RESOURCE);
+        Camera headCamera = head.GetComponent<Camera>();
+
+        System.Collections.Generic.List<ControllerCallout> callouts = new System.Collections.Generic.List<ControllerCallout>();
+        foreach (CalloutSpec spec in specs)
+        {
+            // Model tay cam la prefab long trong rig (ten 'Right Controller Visual'): tim nut theo ten duoi ca tay
+            Transform part = FindDeep(hand, spec.PartName);
+            if (part == null)
+            {
+                missing.Add(spec.PartName);
+                continue;
+            }
+
+            callouts.Add(CreateCallout(group.transform, hand, part, spec, headCamera, lineMaterial));
+        }
+
+        WireGroup(group.GetComponent<ControllerHintPanel>(), head, hand, callouts, menuPanel);
+        return callouts.Count;
     }
 
     private static ControllerCallout CreateCallout(Transform group, Transform hand, Transform part, CalloutSpec spec, Camera headCamera, Material lineMaterial)
@@ -224,7 +231,7 @@ public static class ControllerHintBuilder
         rect.offsetMax = new Vector2(-padding, -padding);
     }
 
-    private static Transform FindDeep(Transform root, string objectName)
+    public static Transform FindDeep(Transform root, string objectName)
     {
         if (root.name == objectName)
         {

@@ -13,6 +13,7 @@ public class InputReader : MonoBehaviour
     private const string ACTION_BACK = "Back";
     private const string ACTION_SAVE_POSITIONS = "SavePositions";
     private const string ACTION_TOGGLE_MENU = "ToggleMenu";
+    private const string ACTION_TOGGLE_FLASHLIGHT = "ToggleFlashlight";
     private const int WEAPON_SLOT_1 = 0;
     private const int WEAPON_SLOT_2 = 1;
 
@@ -27,11 +28,13 @@ public class InputReader : MonoBehaviour
     private InputAction backAction;
     private InputAction savePositionsAction;
     private InputAction toggleMenuAction;
+    private InputAction toggleFlashlightAction;
 
     public event Action<Vector2> MoveChanged;
     public event Action BackPressed;
     public event Action SavePositionsPressed;
     public event Action MenuTogglePressed;
+    public event Action FlashlightTogglePressed;
     public event Action PullPinPressed;
     public event Action ThrowStarted;
     public event Action ThrowReleased;
@@ -59,6 +62,7 @@ public class InputReader : MonoBehaviour
         backAction = playerMap.FindAction(ACTION_BACK, throwIfNotFound: true);
         savePositionsAction = playerMap.FindAction(ACTION_SAVE_POSITIONS, throwIfNotFound: true);
         toggleMenuAction = playerMap.FindAction(ACTION_TOGGLE_MENU, throwIfNotFound: true);
+        toggleFlashlightAction = playerMap.FindAction(ACTION_TOGGLE_FLASHLIGHT, throwIfNotFound: true);
     }
 
     void OnEnable()
@@ -78,6 +82,7 @@ public class InputReader : MonoBehaviour
         backAction.performed += OnBackPerformed;
         savePositionsAction.performed += OnSavePositionsPerformed;
         toggleMenuAction.performed += OnToggleMenuPerformed;
+        toggleFlashlightAction.performed += OnToggleFlashlightPerformed;
         playerMap.Enable();
     }
 
@@ -99,6 +104,7 @@ public class InputReader : MonoBehaviour
         backAction.performed -= OnBackPerformed;
         savePositionsAction.performed -= OnSavePositionsPerformed;
         toggleMenuAction.performed -= OnToggleMenuPerformed;
+        toggleFlashlightAction.performed -= OnToggleFlashlightPerformed;
         playerMap.Disable();
         Move = Vector2.zero;
     }
@@ -153,5 +159,10 @@ public class InputReader : MonoBehaviour
     private void OnToggleMenuPerformed(InputAction.CallbackContext context)
     {
         MenuTogglePressed?.Invoke();
+    }
+
+    private void OnToggleFlashlightPerformed(InputAction.CallbackContext context)
+    {
+        FlashlightTogglePressed?.Invoke();
     }
 }

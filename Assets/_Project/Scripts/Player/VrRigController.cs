@@ -21,6 +21,8 @@ public class VrRigController : MonoBehaviour
     [SerializeField] private PlayerSpawner spawner;
     [Tooltip("Menu VR (nut A tay phai), TAT san tren prefab.")]
     [SerializeField] private VrMenuPanel menuPanel;
+    [Tooltip("Den pin tay trai (nut X), TAT san tren prefab.")]
+    [SerializeField] private VrFlashlight flashlight;
     [Tooltip("JumpProvider cua XR Origin (Locomotion/Jump). Rig Starter Assets gan nut A cho Jump -> tat khi vao VR.")]
     [SerializeField] private JumpProvider rigJump;
     [Tooltip("Tick = VR chi di chuyen bang teleport (tay phai): khoa can trai va cac kieu di chuyen khac cua rig.")]
@@ -86,6 +88,11 @@ public class VrRigController : MonoBehaviour
         {
             menuPanel.enabled = true;
         }
+
+        if (flashlight != null)
+        {
+            flashlight.enabled = true;
+        }
     }
 
     public void Deactivate()
@@ -105,6 +112,11 @@ public class VrRigController : MonoBehaviour
         if (menuPanel != null)
         {
             menuPanel.enabled = false;
+        }
+
+        if (flashlight != null)
+        {
+            flashlight.enabled = false;
         }
 
         if (spawner != null)
